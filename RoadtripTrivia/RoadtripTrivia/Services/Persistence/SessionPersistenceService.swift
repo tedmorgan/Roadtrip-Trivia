@@ -48,7 +48,11 @@ class SessionPersistenceService: ObservableObject {
 
     /// Save a completed session for history/analytics.
     /// Deduplicates by session ID to prevent the same game appearing multiple times.
+    /// Always attempts a background Supabase upsert so pause-then-finish can
+    /// update rounds/questions on the same `session_history` row.
     func saveCompletedSession(_ session: TriviaSession) {
+        PlayVolumeSyncService.shared.sync(session)
+
         var history = loadSessionHistory()
         if history.contains(where: { $0.id == session.id }) {
             return

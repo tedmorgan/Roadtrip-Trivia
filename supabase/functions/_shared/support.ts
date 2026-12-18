@@ -59,6 +59,10 @@ export interface ProfileRow {
   display_name: string | null;
   is_admin: boolean | null;
   created_at: string | null;
+  total_sessions: number | null;
+  total_rounds: number | null;
+  total_questions_answered: number | null;
+  total_questions_correct: number | null;
 }
 
 export interface SubscriptionRow {

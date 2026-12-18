@@ -1307,6 +1307,7 @@ class RealtimeGameCoordinator: ObservableObject {
         stopLightningTimer()
         stateManager.reset()
 
+        gameViewModel.endSession()
         if let session = gameViewModel.currentSession {
             persistence.saveCompletedSession(session)
             if !hasSubmittedLeaderboard {
@@ -1316,7 +1317,6 @@ class RealtimeGameCoordinator: ObservableObject {
         }
 
         persistence.clearCheckpoint()
-        gameViewModel.endSession()
         gameViewModel.transition(to: .gameOver)
 
         _dbg("ENDGAME_TRANSCRIPT","RealtimeGameCoordinator.swift:\(#line)","forceEndGameFromPlayerTranscript — transitioning to gameOver",["reason":reason,"round":currentRoundNumber,"totalCorrect":totalCorrect,"remaining":RoundTracker.shared.totalRoundsAvailable])
@@ -2700,6 +2700,7 @@ class RealtimeGameCoordinator: ObservableObject {
         stateManager.reset()
 
         // Save completed session to history (Bug 8)
+        gameViewModel.endSession()
         if let session = gameViewModel.currentSession {
             persistence.saveCompletedSession(session)
             submitScoreToLeaderboard(from: session)
@@ -2708,7 +2709,6 @@ class RealtimeGameCoordinator: ObservableObject {
 
         // Clear checkpoint so home screen won't show "Resume"
         persistence.clearCheckpoint()
-        gameViewModel.endSession()
         gameViewModel.transition(to: .gameOver)
 
         let hasRoundsLeft = RoundTracker.shared.canPlayRound
@@ -4358,6 +4358,7 @@ class RealtimeGameCoordinator: ObservableObject {
         stopLightningTimer()
         stateManager.reset()
 
+        gameViewModel.endSession()
         if let session = gameViewModel.currentSession {
             persistence.saveCompletedSession(session)
             submitScoreToLeaderboard(from: session)

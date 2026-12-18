@@ -208,6 +208,9 @@ async function snapshot(userId: string) {
   const { body: actions } = await rest<Array<Record<string, unknown>>>(
     `support_actions?user_id=eq.${userId}&select=id,action,rounds,note,apple_transaction_id,created_at,actor_id&order=created_at.desc&limit=20`,
   );
+  const { body: playSessions } = await rest<Array<Record<string, unknown>>>(
+    `session_history?user_id=eq.${userId}&select=id,rounds_played,total_questions_answered,total_questions_correct,is_complete,started_at,ended_at&order=started_at.desc&limit=8`,
+  );
   const granted = subscription?.support_rounds_granted ?? 0;
   const clawed = subscription?.support_rounds_clawed_back ?? 0;
   const providers = Array.isArray((authUser as { identities?: Array<{ provider?: string }> } | null)?.identities)
@@ -221,6 +224,10 @@ async function snapshot(userId: string) {
       displayName: profile.display_name,
       createdAt: profile.created_at,
       isAdmin: profile.is_admin === true,
+      totalSessions: profile.total_sessions ?? 0,
+      totalRounds: profile.total_rounds ?? 0,
+      totalQuestionsAnswered: profile.total_questions_answered ?? 0,
+      totalQuestionsCorrect: profile.total_questions_correct ?? 0,
     },
     billing: {
       productId: subscription?.product_id ?? null,
@@ -248,6 +255,7 @@ async function snapshot(userId: string) {
     providers,
     lastSignInAt: (authUser as { last_sign_in_at?: string } | null)?.last_sign_in_at ?? null,
     actions: Array.isArray(actions) ? actions : [],
+    playSessions: Array.isArray(playSessions) ? playSessions : [],
   };
 }
 
@@ -374,6 +382,13 @@ function adminHtml(): string {
         <button class="warn" id="refund">Record refund</button>
       </div>
       <div class="card">
+        <h2>Play volume</h2>
+        <table>
+          <thead><tr><th>Started</th><th>Rounds</th><th>Questions</th><th>Correct</th><th>Complete</th></tr></thead>
+          <tbody id="playSessions"></tbody>
+        </table>
+      </div>
+      <div class="card">
         <h2>Support history</h2>
         <table>
           <thead><tr><th>When</th><th>Action</th><th>Rounds</th><th>Note</th></tr></thead>
@@ -466,12 +481,20 @@ function adminHtml(): string {
       ["Display name", p.displayName || ""],
       ["Providers", (data.providers || []).join(", ") || "email"],
       ["Last sign-in", data.lastSignInAt || ""],
+      ["Rounds available", String(b.playableRounds ?? 0)],
       ["Subscription", (b.status || "none") + (b.productId ? " · " + b.productId : "")],
+      ["Subscription rounds left", String(b.subscriptionRoundsLeft ?? 0)],
       ["Purchased rounds", String(b.purchasedRounds)],
       ["Support credits (net)", b.compensationNet + " (granted " + b.supportGranted + ", clawed " + b.supportClawedBack + ")"],
       ["Free round used", b.freeRoundUsed ? "yes" : "no"],
+      ["Lifetime sessions", String(p.totalSessions ?? 0)],
+      ["Lifetime rounds", String(p.totalRounds ?? 0)],
+      ["Lifetime questions", String(p.totalQuestionsAnswered ?? 0) + " (" + String(p.totalQuestionsCorrect ?? 0) + " correct)"],
     ];
     $("accountDl").innerHTML = rows.map(([k,v]) => "<dt>"+k+"</dt><dd>"+escapeHtml(v)+"</dd>").join("");
+    $("playSessions").innerHTML = (data.playSessions || []).map((s) =>
+      "<tr><td>"+escapeHtml(s.started_at||"")+"</td><td>"+escapeHtml(String(s.rounds_played||0))+"</td><td>"+escapeHtml(String(s.total_questions_answered||0))+"</td><td>"+escapeHtml(String(s.total_questions_correct||0))+"</td><td>"+(s.is_complete ? "yes" : "no")+"</td></tr>"
+    ).join("") || "<tr><td colspan=5>No play sessions recorded yet</td></tr>";
     $("history").innerHTML = (data.actions || []).map((a) =>
       "<tr><td>"+escapeHtml(a.created_at||"")+"</td><td>"+escapeHtml(a.action||"")+"</td><td>"+escapeHtml(String(a.rounds||0))+"</td><td>"+escapeHtml(a.note||"")+"</td></tr>"
     ).join("") || "<tr><td colspan=4>No support actions yet</td></tr>";

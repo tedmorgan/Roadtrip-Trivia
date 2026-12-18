@@ -98,6 +98,13 @@
         <button class="warn" id="refund">Record refund</button>
       </div>
       <div class="card">
+        <h2>Play volume</h2>
+        <table>
+          <thead><tr><th>Started</th><th>Rounds</th><th>Questions</th><th>Correct</th><th>Complete</th></tr></thead>
+          <tbody id="playSessions"></tbody>
+        </table>
+      </div>
+      <div class="card">
         <h2>Support history</h2>
         <table>
           <thead><tr><th>When</th><th>Action</th><th>Rounds</th><th>Note</th></tr></thead>
@@ -218,8 +225,14 @@
       ["Purchased rounds", String(b.purchasedRounds)],
       ["Support credits (net)", b.compensationNet + " (granted " + b.supportGranted + ", clawed " + b.supportClawedBack + ")"],
       ["Free round used", b.freeRoundUsed ? "yes" : "no"],
+      ["Lifetime sessions", String(p.totalSessions ?? 0)],
+      ["Lifetime rounds", String(p.totalRounds ?? 0)],
+      ["Lifetime questions", String(p.totalQuestionsAnswered ?? 0) + " (" + String(p.totalQuestionsCorrect ?? 0) + " correct)"],
     ];
     $("accountDl").innerHTML = rows.map(([k,v]) => "<dt>"+k+"</dt><dd>"+escapeHtml(v)+"</dd>").join("");
+    $("playSessions").innerHTML = (data.playSessions || []).map((s) =>
+      "<tr><td>"+escapeHtml(s.started_at||"")+"</td><td>"+escapeHtml(String(s.rounds_played||0))+"</td><td>"+escapeHtml(String(s.total_questions_answered||0))+"</td><td>"+escapeHtml(String(s.total_questions_correct||0))+"</td><td>"+(s.is_complete ? "yes" : "no")+"</td></tr>"
+    ).join("") || "<tr><td colspan=5>No play sessions recorded yet</td></tr>";
     $("history").innerHTML = (data.actions || []).map((a) =>
       "<tr><td>"+escapeHtml(a.created_at||"")+"</td><td>"+escapeHtml(a.action||"")+"</td><td>"+escapeHtml(String(a.rounds||0))+"</td><td>"+escapeHtml(a.note||"")+"</td></tr>"
     ).join("") || "<tr><td colspan=4>No support actions yet</td></tr>";

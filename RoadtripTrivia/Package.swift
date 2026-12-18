@@ -51,6 +51,7 @@ let package = Package(
                 "QuestionDedupPolicy.swift",
                 "QuestionReadComposer.swift",
                 "AuthAccountPolicy.swift",
+                "PlayVolumeSyncPolicy.swift",
                 "DiagnosticLog.swift",
             ]
         ),
